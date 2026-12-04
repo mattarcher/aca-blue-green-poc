@@ -8,6 +8,7 @@ on:
 env:
   RESOURCE_GROUP: rg-aca-bluegreen-test
   ACA_WEB_NAME: aca-bg-web
+  IMAGE_TAG: ${{ github.sha }}
 
 jobs:
 
@@ -63,4 +64,5 @@ jobs:
             az containerapp update \
               --name $ACA_WEB_NAME \
               --resource-group $RESOURCE_GROUP \
-              --image ${{ needs.build.outputs.image }}
+              --image ${{ needs.build.outputs.image }} \
+              --set-env-vars VERSION=$IMAGE_TAG
