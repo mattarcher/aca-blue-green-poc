@@ -8,7 +8,7 @@ app = Flask(__name__)
 def home():
     return {
         "service": "web",
-        "version": "V2",
+        "version": "V3",
         "hostname": socket.gethostname(),
         "revision_test": True
     }
