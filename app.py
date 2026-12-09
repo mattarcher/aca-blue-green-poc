@@ -8,6 +8,7 @@ def home():
     return {
         "service": "web",
         "version": os.getenv("VERSION", "Unknown"),
+        "hostname": socket.gethostname(),
         "revision_test": True
     }
 
