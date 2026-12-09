@@ -7,7 +7,7 @@ app = Flask(__name__)
 def home():
     return {
         "service": "web",
-        "version": os.getenv("VERSION", "unknown"),
+        "version": os.getenv("VERSION", "Unknown"),
         "revision_test": True
     }
 
