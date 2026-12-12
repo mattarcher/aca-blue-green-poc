@@ -1,0 +1,67 @@
+name: Switch ACA Traffic
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: 'Exact active revision name to receive 100% traffic'
+        required: true
+        type: string
+
+env:
+  RESOURCE_GROUP: rg-aca-bluegreen-test
+  ACA_WEB_NAME: aca-bg-web
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aca-bg-web-traffic
+  cancel-in-progress: false
+
+jobs:
+  switch_traffic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Validate revision and switch traffic
+        shell: bash
+        env:
+          TARGET_REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          echo 'Current traffic allocation:'
+          az containerapp ingress traffic show \
+            --name "$ACA_WEB_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --output table
+
+          if [[ ! "$TARGET_REVISION" =~ ^aca-bg-web--[a-zA-Z0-9-]+$ ]]; then
+            echo 'Invalid revision name for aca-bg-web' >&2
+            exit 1
+          fi
+
+          ACTIVE=$(az containerapp revision show \
+            --name "$ACA_WEB_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --revision "$TARGET_REVISION" \
+            --query 'properties.active' -o tsv)
+          if [[ "$ACTIVE" != "true" ]]; then
+            echo "Revision $TARGET_REVISION is not active; refusing traffic switch" >&2
+            exit 1
+          fi
+
+          az containerapp ingress traffic set \
+            --name "$ACA_WEB_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --revision-weight "$TARGET_REVISION=100"
+
+          echo 'Traffic allocation after switch:'
+          az containerapp ingress traffic show \
+            --name "$ACA_WEB_NAME" \
+            --resource-group "$RESOURCE_GROUP" \
+            --output table
