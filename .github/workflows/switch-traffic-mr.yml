@@ -40,8 +40,8 @@ jobs:
             --resource-group "$RESOURCE_GROUP" \
             --output table
 
-          if [[ ! "$TARGET_REVISION" =~ ^aca-bg-web--[a-zA-Z0-9-]+$ ]]; then
-            echo 'Invalid revision name for aca-bg-web' >&2
+          if [[ ! "$TARGET_REVISION" =~ ^aca-bg-web-mr--[a-zA-Z0-9-]+$ ]]; then
+            echo 'Invalid revision name for aca-bg-web-mr' >&2
             exit 1
           fi
 
