@@ -1,4 +1,4 @@
-name: Switch ACA Traffic
+name: MR - Switch ACA Traffic
 
 on:
   workflow_dispatch:

@@ -1,4 +1,4 @@
-name: Deploy ACA POC
+name: MR - Deploy ACA POC
 
 on:
   workflow_dispatch:
