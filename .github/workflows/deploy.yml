@@ -63,4 +63,5 @@ jobs:
               --name $ACA_WEB_NAME \
               --resource-group $RESOURCE_GROUP \
               --image ${{ needs.build.outputs.image }} \
+              --target-label candidate \
               --set-env-vars VERSION=$IMAGE_TAG
