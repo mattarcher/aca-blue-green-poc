@@ -59,7 +59,8 @@ jobs:
         uses: azure/CLI@v2
         with:
           inlineScript: |
-            az version
+            az extension list --output table
+            az extension add --name containerapp --upgrade
             az containerapp update --help
       
       - name: Update ACA
