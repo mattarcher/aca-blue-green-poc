@@ -1,0 +1,48 @@
+name: Swap ACA Labels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RESOURCE_GROUP: rg-aca-bluegreen-test
+  ACA_WEB_NAME: aca-bg-web
+
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Swap Labels and Update Traffic
+        uses: azure/CLI@v2
+        with:
+          inlineScript: |
+            set -e
+
+            az extension add --name containerapp --upgrade
+
+            az containerapp ingress traffic show \
+              --name $ACA_WEB_NAME \
+              --resource-group $RESOURCE_GROUP
+              
+            az containerapp revision label swap \
+              --name $ACA_WEB_NAME \
+              --resource-group $RESOURCE_GROUP \
+              --source candidate \
+              --target release
+
+            az containerapp ingress traffic set \
+              --name $ACA_WEB_NAME \
+              --resource-group $RESOURCE_GROUP \
+              --label-weight release=100 candidate=0
+
+            az containerapp ingress traffic show \
+              --name $ACA_WEB_NAME \
+              --resource-group $RESOURCE_GROUP
