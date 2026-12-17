@@ -1,4 +1,4 @@
-name: Swap ACA Labels
+name: Swap ACA Labels Release <-> Candidate
 
 on:
   workflow_dispatch:
@@ -31,7 +31,7 @@ jobs:
             az containerapp ingress traffic show \
               --name $ACA_WEB_NAME \
               --resource-group $RESOURCE_GROUP
-              
+
             az containerapp revision label swap \
               --name $ACA_WEB_NAME \
               --resource-group $RESOURCE_GROUP \
